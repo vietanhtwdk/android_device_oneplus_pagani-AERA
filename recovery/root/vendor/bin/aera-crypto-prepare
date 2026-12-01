@@ -9,10 +9,12 @@ mounted() {
 }
 fail() { echo "AERA crypto: $*" >&2; exit 1; }
 [ "$(getprop vendor.aera.crypto.consumers_ready)" = 1 ] && exit 0
+# fsck.f2fs on /data can take over 30 s after an unclean shutdown; wait up
+# to 5 minutes (6000 x 0.05 s) so Weaver/secure element still get started.
 attempt=0
 while mounted /vendor || ! mounted /data || [ ! -d /data/system_de ]; do
     attempt=$((attempt + 1))
-    [ "$attempt" -ge 600 ] && fail "metadata/vendor preparation did not finish"
+    [ "$attempt" -ge 6000 ] && fail "metadata/vendor preparation did not finish"
     sleep 0.05
 done
 slot="$(getprop ro.boot.slot_suffix)"
